@@ -125,11 +125,11 @@
 
 <section id="video">
   <h2>The robot in action</h2>
-  <p class="sub">In the 2026 game, robots shoot foam balls ("Fuel") into their alliance's goal (the "Hub"). Ours is the robot with the blue 5531 bumpers.</p>
+  <p class="sub">In the 2026 game, robots shoot foam balls ("Fuel") into their alliance's goal (the "Hub"). The clips below show Team 5531's robot.</p>
   <div class="videos">
     <figure>
       <video src="media/troy-practice-field.mp4" poster="media/troy-poster.jpg" controls muted loop playsinline preload="metadata"></video>
-      <figcaption><b>Practice field at our first event.</b> The turret sends a continuous stream of Fuel over the Hub from mid-field.</figcaption>
+      <figcaption><b>Practice field at our first event.</b> The robot fires a stream of Fuel while driving.</figcaption>
     </figure>
     <figure>
       <video class="portrait" src="media/hallway-shooting.mp4" poster="media/hallway-poster.jpg" controls muted loop playsinline preload="metadata"></video>
@@ -137,7 +137,7 @@
     </figure>
     <figure class="wide">
       <div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/HKtzdRByBjM" title="FiM Troy, Qualification 47" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-      <figcaption><b>Official match video, FiM Troy qualification match 47.</b> Our three-robot alliance won 386-220, our highest alliance score of the season. More: <a href="https://www.youtube.com/watch?v=uN0_ksYjbpI">playoff win, 168-165</a> · <a href="https://www.youtube.com/watch?v=3dBV41eu5Gc">Troy #2 Q66</a> · <a href="https://www.youtube.com/watch?v=EXW5mmaOBjo">Troy Q81</a> · <a href="https://frc-events.firstinspires.org/2026/team/5531">all 2026 matches</a></figcaption>
+      <figcaption><b>Official match video, FiM Troy qualification match 47.</b> Our three-robot alliance won 386-220, our highest alliance score in official competition. More: <a href="https://www.youtube.com/watch?v=uN0_ksYjbpI">playoff win, 168-165</a> · <a href="https://www.youtube.com/watch?v=3dBV41eu5Gc">Troy #2 Q66</a> · <a href="https://www.youtube.com/watch?v=EXW5mmaOBjo">Troy Q81</a> · <a href="https://frc-events.firstinspires.org/2026/team/5531">all 2026 matches</a></figcaption>
     </figure>
   </div>
 </section>
@@ -195,8 +195,8 @@ if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
       <div>
         <p>Cable routing limited the turret to 311° of travel, leaving a <b>48.9° arc it physically cannot reach</b>. When the goal fell inside that arc, a plain clamp would have parked the turret at its hard stop, pointing at nothing.</p>
         <p>Instead, the code splits the job between two mechanisms. The turret holds 10° short of its limit, and the remaining error becomes an extra rotation command for the drivetrain, scaled by how deep the target is into the dead zone (up to 2 rad/s). A 1° hysteresis band stops it chattering at the boundary, and a gentler early nudge starts turning the robot before the turret reaches the margin so the handoff is smooth.</p>
-        <p class="result"><b>Result:</b> the driver keeps driving; the robot turns itself just enough for the turret to get the goal back in range.</p>
-        <p><b>A bug I found while writing this up:</b> the code is supposed to clamp toward whichever limit is closer, but it measures distance to the −241.1° limit without wrapping the angle by 360°. Every dead-zone target therefore looks closer to the +70° edge, so the robot always turns the same way, even when the other way is shorter. It still recovers the shot, just not by the shortest path. A unit test on a few angles near each edge would have caught it.</p>
+        <p class="result"><b>Result:</b> the driver keeps driving; the robot is nudged back toward the turret's range instead of the turret parking at a hard stop.</p>
+        <p><b>A known bug in this code:</b> the code is supposed to clamp toward whichever limit is closer, but it measures distance to the −241.1° limit without wrapping the angle by 360°. Every dead-zone target therefore looks closer to the +70° edge, so the robot always turns the same way, even when the other way is shorter. It turns the long way round, and near the edge the nudge fades out, so the driver may have to finish the turn. A unit test on a few angles near each edge would have caught it.</p>
       </div>
       <figure class="diagram" aria-label="Top view of turret travel">
         <svg viewBox="0 0 340 300" role="img">
@@ -214,7 +214,7 @@ if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
           <text x="262" y="82" font-size="11" fill="var(--accent-ink)">+70°</text>
           <text x="252" y="246" font-size="11" fill="var(--accent-ink)">−241.1°</text>
         </svg>
-        <p>Top view. Orange ticks: where the turret holds, 10° inside each limit.</p>
+        <p>Top view. Orange ticks: where the code is meant to hold, 10° inside each limit (the bug below means it always uses the +70° side).</p>
       </figure>
     </div>
     <details><summary>Show the code</summary>
@@ -255,7 +255,7 @@ if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
   <div class="dive" id="vision">
     <span class="tag">Perception · Sensor fusion</span>
     <h3>3. Rebuilding localization for our second event</h3>
-    <p>At our first event the robot located itself with one camera on the turret, using that camera's built-in pose estimate. For the second event I moved localization to <b>PhotonVision on two cameras</b>: the turret camera plus a new fixed rear camera. The rewrite went in on the event's first day, and I rewrote the measurement-rejection logic that night.</p>
+    <p>At our first event the robot located itself with one camera on the turret, using that camera's built-in pose estimate. For the second event I moved localization to <b>PhotonVision on two cameras</b>: the turret camera plus a new fixed rear camera. The new system went in on the event's first day, and I rewrote the measurement-rejection logic during the event.</p>
     <p>The turret camera is the hard part: it rotates, so its position relative to the robot changes every loop. The code rebuilds the robot-to-camera transform from the measured turret angle each cycle, converting the turret's clockwise-positive angle to WPILib's convention and flipping WPILib's pitch sign.</p>
     <p>Each camera's pose estimate is fused into the drivetrain's pose estimator (a Kalman-style filter) only if it passes seven checks:</p>
     <div class="tablewrap narrow">
@@ -271,7 +271,7 @@ if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
     </table>
     </div>
     <p>Accepted estimates are trusted less the farther away the tags are: standard deviations scale by (1 + d²/30), with d the distance to the nearest tag, a heuristic we adopted from another team. Heading always comes from the gyro.</p>
-    <p class="result"><b>Result:</b> the new system ran through our second event, where we ranked 9th of 40, captained an alliance, and the team won the Autonomous Award.</p>
+    <p class="result"><b>Result:</b> the PhotonVision system ran in every match of our second event.</p>
     <details><summary>Show the code</summary>
 <pre><code class="language-java">private static Transform3d buildTurretTransform(double turretAngleDeg) {
     // Turret is CW-positive; convert to CCW-positive (math/WPILib convention)
@@ -347,9 +347,9 @@ return Commands.sequence(
     <li><b>Designed the architecture:</b> 10 subsystems, 6 driver-selected modes, and a central mode manager that every mechanism follows.</li>
     <li><b>Wrote the core algorithms:</b> aiming while driving, the dead-zone handling, the shooting model, vision pose estimation, autonomous routines and on-the-fly pathfinding.</li>
     <li><b>Integrated the hardware:</b> 21 motor controllers and sensors on the robot's CAN bus (CTRE Phoenix 6 and REV), working with a 20-person team.</li>
-    <li><b>Taught the next programmers.</b> I taught newer members to program the robot and handed the codebase to them when I graduated.</li>
+    <li><b>Taught the next programmers.</b> I taught newer members to program the robot and handed the codebase to them after I graduated.</li>
   </ul>
-  <p class="note">Built on top of: the swerve drivetrain class and constants generated by CTRE Phoenix Tuner X (I added the PathPlanner setup), the YAMS mechanism library for the turret, hood and flywheel motors, and WPILib.</p>
+  <p class="note">Built on top of: the swerve drivetrain class and constants generated by CTRE Phoenix Tuner X (I added the PathPlanner setup), the YAMS mechanism library for the turret, hood, flywheel and intake-pivot motors, and WPILib.</p>
 </section>
 
 <section id="robot">
