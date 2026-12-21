@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRC 5531 robot software, 2026</title>
+<meta name="description" content="Jason Reyes Anderson, Software Lead for FRC Team 5531: turret aiming while driving, two-camera AprilTag localization, and autonomous code for the 2026 REBUILT robot.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --ink: #1b1d21; --muted: #5d6470; --line: #e4e1da;
+    --accent: #e0661b; --accent-ink: #b44c0c; --chip: #fff2e8; --code-bg: #f6f5f1;
+    --ok: #2f7d4f; --bad: #c2412d;
+    --max: 980px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121315; --surface: #1a1c1f; --ink: #eceae6; --muted: #a2a8b2; --line: #2c2f34;
+      --accent: #f08a3e; --accent-ink: #f6a464; --chip: #2a1f17; --code-bg: #16181b;
+      --ok: #5fbf86; --bad: #f07a63;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121315; --surface: #1a1c1f; --ink: #eceae6; --muted: #a2a8b2; --line: #2c2f34;
+    --accent: #f08a3e; --accent-ink: #f6a464; --chip: #2a1f17; --code-bg: #16181b;
+    --ok: #5fbf86; --bad: #f07a63;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  a { color: var(--accent-ink); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+  header.hero { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); font-weight: 600; margin: 0 0 10px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -.02em; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 740px; margin: 0 0 18px; }
+  .who { font-size: 15px; color: var(--muted); margin: 0 0 8px; }
+  .who strong { color: var(--ink); }
+  .cta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+  .cta a { display: inline-block; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; }
+  .cta a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .stats li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .stats b { display: block; font-size: 21px; line-height: 1.2; margin-bottom: 2px; }
+  .stats span { font-size: 13px; color: var(--muted); display: block; line-height: 1.45; }
+  section { padding: 44px 0 8px; }
+  h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h3 { font-size: 19px; margin: 30px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .videos { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+  .videos .wide { grid-column: 1 / -1; }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure video, figure iframe, figure img { display: block; width: 100%; border: 0; background: #000; }
+  figure video.portrait { aspect-ratio: 9 / 16; max-height: 460px; object-fit: contain; }
+  .ratio { position: relative; aspect-ratio: 16 / 9; }
+  .ratio iframe { position: absolute; inset: 0; height: 100%; }
+  figcaption { font-size: 14px; color: var(--muted); padding: 10px 14px 12px; }
+  figcaption b { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--code-bg); }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; }
+  .tablewrap table { min-width: 520px; }
+  .tablewrap.narrow table { min-width: 0; }
+  ul.tight { padding-left: 20px; margin: 8px 0; }
+  ul.tight li { margin: 5px 0; }
+  .dive { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 8px; margin: 18px 0; }
+  .dive h3 { margin-top: 0; }
+  .dive .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--chip); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+  .result { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 14px 0; }
+  .dive-body { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+  .diagram { margin: 4px 0 0; }
+  .diagram svg { width: 100%; height: auto; display: block; }
+  .diagram p { font-size: 12px; color: var(--muted); margin: 6px 0 0; text-align: center; }
+  details { margin: 6px 0 16px; }
+  summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent-ink); padding: 4px 0; }
+  pre { margin: 8px 0 0; border-radius: 8px; border: 1px solid var(--line); overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code.hljs { background: var(--code-bg); padding: 14px 16px; }
+  .src { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin: 6px 0 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  p code, li code, td code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .flow { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 16px 0 6px; }
+  .flow div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .flow b { display: block; font-size: 15px; }
+  .note { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 14px 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 48px; font-size: 14px; color: var(--muted); }
+  @media (max-width: 720px) {
+    .videos { grid-template-columns: 1fr; }
+    .dive-body { grid-template-columns: 1fr; }
+    .diagram { max-width: 300px; margin: 0 auto 8px; }
+  }
+  @media (max-width: 560px) {
+    header.hero { padding-top: 36px; }
+    .lede { font-size: 17px; }
+    .dive { padding: 18px 16px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">FIRST Robotics Competition · 2026 season</p>
+    <h1>Software for a turret robot that aims while it drives</h1>
+    <p class="lede">As Software Lead on FRC Team 5531, I wrote the 2026 robot's control software in Java: a turret that keeps aiming at the goal while the robot drives, two-camera AprilTag localization, a shooting model fit from test data, and one-button path planning.</p>
+    <p class="who"><strong>Jason Reyes Anderson</strong> · Stanford, Electrical Engineering (intended) · FRC 5531 Software Lead, Sept. 2023 – May 2026 · Looking for Summer 2027 robotics, controls and embedded internships</p>
+    <ul class="cta">
+      <li><a class="primary" href="mailto:jander63@stanford.edu">Email me</a></li>
+      <li><a href="https://www.linkedin.com/in/jander6364/">LinkedIn</a></li>
+      <li><a href="https://github.com/jranderson6364">GitHub</a></li>
+    </ul>
+    <ul class="stats">
+      <li><b>Autonomous Award</b><span>Team award for reliable autonomous play, FiM Troy Event #2, April 2026</span></li>
+      <li><b>Alliance captain ×2</b><span>One of the 8 teams that pick their own playoff partners, at both events</span></li>
+      <li><b>Rank 12/43 · 9/40</b><span>Qualification rank at our two district events</span></li>
+      <li><b>38 of 46</b><span>Season commits to the robot code were mine</span></li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="video">
+  <h2>The robot in action</h2>
+  <p class="sub">In the 2026 game, robots shoot foam balls ("Fuel") into their alliance's goal (the "Hub"). Ours is the robot with the blue 5531 bumpers.</p>
+  <div class="videos">
+    <figure>
+      <video src="media/troy-practice-field.mp4" poster="media/troy-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Practice field at our first event.</b> The turret sends a continuous stream of Fuel over the Hub from mid-field.</figcaption>
+    </figure>
+    <figure>
+      <video class="portrait" src="media/hallway-shooting.mp4" poster="media/hallway-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Shooter test in the school hallway.</b> Fuel is fed by hand while the robot fires at a practice Hub.</figcaption>
+    </figure>
+    <figure class="wide">
+      <div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/HKtzdRByBjM" title="FiM Troy, Qualification 47" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+      <figcaption><b>Official match video, FiM Troy qualification match 47.</b> Our three-robot alliance won 386-220, our highest alliance score of the season. More: <a href="https://www.youtube.com/watch?v=uN0_ksYjbpI">playoff win, 168-165</a> · <a href="https://www.youtube.com/watch?v=3dBV41eu5Gc">Troy #2 Q66</a> · <a href="https://www.youtube.com/watch?v=EXW5mmaOBjo">Troy Q81</a> · <a href="https://frc-events.firstinspires.org/2026/team/5531">all 2026 matches</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="deep-dives">
+  <h2>Engineering deep dives</h2>
+  <p class="sub">Four problems from the season: what I built, what happened, and the code.</p>
+
+  <div class="dive" id="moving">
+    <span class="tag">Controls · Kinematics</span>
+    <h3>1. Shooting while driving</h3>
+    <p>A ball leaves the robot carrying the robot's velocity, so a turret pointed straight at the goal misses whenever the robot is moving. Each loop (100 Hz), the shooter code computes the turret angle, hood angle and flywheel speed with three corrections:</p>
+    <ul class="tight">
+      <li><b>Lead:</b> predict where the turret pivot will be when the ball arrives (flight time ≈ 0.26 s per meter of distance) and aim from that future position.</li>
+      <li><b>Rotation lag:</b> while the robot spins, the turret's position loop trails the target, so the aim is offset against the driver's commanded rotation rate.</li>
+      <li><b>Radial speed:</b> driving toward the goal adds launch speed, so flywheel speed drops 400 RPM and the hood angle drops 0.4° for each m/s of approach (and rises when driving away).</li>
+    </ul>
+    <p>The lead and radial corrections switch on above 0.3 m/s so sensor noise doesn't disturb stationary shots. The base hood angle and RPM come from quadratic fits of hand-tuned test shots against distance (Apache Commons Math), with R² published on the dashboard as a check on the tuning data.</p>
+    <p><b>What I got wrong first:</b> my first version folded the robot's motion into an "effective distance" fed to the shooting model. It double-counted with the lead correction and depended on the curve's local slope, so I replaced it with the direct RPM correction below.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">// Time-of-flight lead: aim from where the turret pivot will be when the ball arrives.
+double flightTime = distance * Constants.Shooting.FLIGHT_TIME_PER_METER;
+var chassis = drivetrain.getFieldVelocity();
+double robotSpeed = Math.hypot(chassis.vxMetersPerSecond, chassis.vyMetersPerSecond);
+if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
+    predDx = chassis.vxMetersPerSecond * flightTime;
+    predDy = chassis.vyMetersPerSecond * flightTime;
+}
+Translation2d futureOrigin = shootOrigin.plus(new Translation2d(predDx, predDy));
+Translation2d robotRelative = target.minus(futureOrigin)
+        .rotateBy(robotPose.getRotation().unaryMinus());
+double angleDeg = -Math.toDegrees(Math.atan2(robotRelative.getY(), robotRelative.getX()));
+
+// Rotation-lag compensation: if rotating CW, aim slightly CCW.
+angleDeg -= rotationRateSupplier.get() * Constants.Shooting.ROTATION_LAG_COMPENSATION_DEG_PER_RADPS;
+angleDeg = resolveDeadzone(angleDeg);
+
+// Radial velocity: the ball inherits the robot's speed along the robot-to-target axis.
+// A direct RPM delta replaced an effective-distance trick that double-counted
+// with the lead above and was sensitive to the polynomial's local slope.
+if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
+    double ux = (target.getX() - shootOrigin.getX()) / distance;
+    double uy = (target.getY() - shootOrigin.getY()) / distance;
+    double vRadial = chassis.vxMetersPerSecond * ux + chassis.vyMetersPerSecond * uy;
+    rpmDelta = vRadial * Constants.Shooting.RPM_PER_MPS_RADIAL;
+}</code></pre>
+    <p class="src">ShooterSubsystem.java · aiming loop · null checks, try/catch and the suppress-lead flag removed for length</p>
+    </details>
+  </div>
+
+  <div class="dive" id="deadzone">
+    <span class="tag">Controls</span>
+    <h3>2. Turning a turret dead zone into a drivetrain problem</h3>
+    <div class="dive-body">
+      <div>
+        <p>Cable routing limited the turret to 311° of travel, leaving a <b>48.9° arc it physically cannot reach</b>. When the goal fell inside that arc, a plain clamp would have parked the turret at its hard stop, pointing at nothing.</p>
+        <p>Instead, the code splits the job between two mechanisms. The turret holds 10° short of its limit, and the remaining error becomes an extra rotation command for the drivetrain, scaled by how deep the target is into the dead zone (up to 2 rad/s). A 1° hysteresis band stops it chattering at the boundary, and a gentler early nudge starts turning the robot before the turret reaches the margin so the handoff is smooth.</p>
+        <p class="result"><b>Result:</b> the driver keeps driving; the robot turns itself just enough for the turret to get the goal back in range.</p>
+        <p><b>A bug I found while writing this up:</b> the code is supposed to clamp toward whichever limit is closer, but it measures distance to the −241.1° limit without wrapping the angle by 360°. Every dead-zone target therefore looks closer to the +70° edge, so the robot always turns the same way, even when the other way is shorter. It still recovers the shot, just not by the shortest path. A unit test on a few angles near each edge would have caught it.</p>
+      </div>
+      <figure class="diagram" aria-label="Top view of turret travel">
+        <svg viewBox="0 0 340 300" role="img">
+          <title>Turret travel: 311.1 degrees reachable, 48.9 degree dead zone</title>
+          <path d="M150,150 L253.4,112.4 A110,110 0 0,1 246.3,203.2 Z" fill="var(--bad)" fill-opacity="0.18" stroke="var(--bad)" stroke-width="1.5"/>
+          <path d="M246.3,203.2 A110,110 0 1,1 253.4,112.4" fill="none" stroke="var(--ok)" stroke-width="10" stroke-linecap="butt"/>
+          <line x1="232.3" y1="102.5" x2="258.3" y2="87.5" stroke="var(--accent)" stroke-width="3"/>
+          <line x1="223.9" y1="209.7" x2="247.3" y2="228.5" stroke="var(--accent)" stroke-width="3"/>
+          <rect x="122" y="122" width="56" height="56" rx="8" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>
+          <path d="M150,128 L158,142 L142,142 Z" fill="var(--muted)"/>
+          <text x="150" y="168" font-size="11" text-anchor="middle" fill="var(--muted)">front</text>
+          <text x="262" y="158" font-size="13" font-weight="700" fill="var(--bad)">48.9°</text>
+          <text x="262" y="173" font-size="11" fill="var(--bad)">dead zone</text>
+          <text x="150" y="22" font-size="13" font-weight="700" fill="var(--ok)" text-anchor="middle">311.1° reachable</text>
+          <text x="262" y="82" font-size="11" fill="var(--accent-ink)">+70°</text>
+          <text x="252" y="246" font-size="11" fill="var(--accent-ink)">−241.1°</text>
+        </svg>
+        <p>Top view. Orange ticks: where the turret holds, 10° inside each limit.</p>
+      </figure>
+    </div>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private double resolveDeadzone(double rawDeg) {
+    double normalizedDeg = normalizeToTurretRange(rawDeg);
+    if (!isInDeadzone(normalizedDeg)) {
+        driveRotationNudgeRadPerS = nudgeEnabled ? computeApproachNudge(normalizedDeg) : 0.0;
+        return normalizedDeg;
+    }
+    // Use the raw angle so we measure true penetration depth, not a clamped zero.
+    double distToMaxEdge = Math.abs(rawDeg - Constants.Turret.MAX_ANGLE_DEG);
+    double distToMinEdge = Math.abs(rawDeg - Constants.Turret.MIN_ANGLE_DEG); // bug: needs a 360° wrap
+
+    double clampedAngle, nudgeSign;
+    if (distToMaxEdge &lt;= distToMinEdge) {
+        clampedAngle = EXPANDED_DZ_MAX;  // 10° inside the +70° edge, rotate robot CW
+        nudgeSign = -1.0;
+    } else {
+        clampedAngle = EXPANDED_DZ_MIN;  // 10° inside the -241.1° edge, rotate robot CCW
+        nudgeSign = 1.0;
+    }
+    if (nudgeEnabled) {
+        // Scale by penetration depth (0 at edge, 1 at center) for a smooth ramp.
+        double halfWidth = (DEADZONE_MAX_DEG - DEADZONE_MIN_DEG) / 2.0;
+        double penetration = Math.min(distToMaxEdge, distToMinEdge) / halfWidth;
+        driveRotationNudgeRadPerS = nudgeSign * Math.min(
+                penetration * Constants.DeadzoneNudge.MAX_NUDGE_RAD_PER_S,
+                Constants.DeadzoneNudge.MAX_NUDGE_RAD_PER_S);
+    } else {
+        driveRotationNudgeRadPerS = 0.0;
+    }
+    return clampedAngle;
+}</code></pre>
+    <p class="src">ShooterSubsystem.java · resolveDeadzone() · comments condensed; the "bug" comment is new</p>
+    </details>
+  </div>
+
+  <div class="dive" id="vision">
+    <span class="tag">Perception · Sensor fusion</span>
+    <h3>3. Rebuilding localization for our second event</h3>
+    <p>At our first event the robot located itself with one camera on the turret, using that camera's built-in pose estimate. For the second event I moved localization to <b>PhotonVision on two cameras</b>: the turret camera plus a new fixed rear camera. The rewrite went in on the event's first day, and I rewrote the measurement-rejection logic that night.</p>
+    <p>The turret camera is the hard part: it rotates, so its position relative to the robot changes every loop. The code rebuilds the robot-to-camera transform from the measured turret angle each cycle, converting the turret's clockwise-positive angle to WPILib's convention and flipping WPILib's pitch sign.</p>
+    <p>Each camera's pose estimate is fused into the drivetrain's pose estimator (a Kalman-style filter) only if it passes seven checks:</p>
+    <div class="tablewrap narrow">
+    <table>
+      <tr><th>Reject when</th><th>Threshold</th></tr>
+      <tr><td>Robot spinning fast (motion blur)</td><td>≥ 0.5 rot/s</td></tr>
+      <tr><td>Frame is stale</td><td>&gt; 0.2 s old</td></tr>
+      <tr><td>Pose is off the field</td><td>&gt; 0.5 m outside</td></tr>
+      <tr><td>Only one tag, and it's far</td><td>&gt; 4.0 m</td></tr>
+      <tr><td>Nearest tag is far</td><td>&gt; 5.5 m</td></tr>
+      <tr><td>Single-tag solution is ambiguous</td><td>ambiguity ≥ 0.20</td></tr>
+      <tr><td>Vision heading disagrees with the gyro</td><td>&gt; 15°</td></tr>
+    </table>
+    </div>
+    <p>Accepted estimates are trusted less the farther away the tags are: standard deviations scale by (1 + d²/30), with d the distance to the nearest tag, a heuristic we adopted from another team. Heading always comes from the gyro.</p>
+    <p class="result"><b>Result:</b> the new system ran through our second event, where we ranked 9th of 40, captained an alliance, and the team won the Autonomous Award.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private static Transform3d buildTurretTransform(double turretAngleDeg) {
+    // Turret is CW-positive; convert to CCW-positive (math/WPILib convention)
+    double ccwDeg = -turretAngleDeg;
+    double ccwRad = Math.toRadians(ccwDeg);
+
+    double camForward = Constants.Turret.LIMELIGHT_TURRET_FORWARD_OFFSET_M
+                      + Constants.Turret.LIMELIGHT_TURRET_RADIUS_M * Math.cos(ccwRad);
+    double camSide    = Constants.Turret.LIMELIGHT_TURRET_RADIUS_M * Math.sin(ccwRad);
+    double camUp      = Constants.Turret.LIMELIGHT_HEIGHT_M;
+
+    // WPILib Rotation3d(roll, pitch, yaw): positive pitch tilts nose DOWN,
+    // so use negative pitch for a camera that tilts upward.
+    return new Transform3d(
+        new Translation3d(camForward, camSide, camUp),
+        new Rotation3d(0.0,
+            Math.toRadians(-Constants.Turret.LIMELIGHT_PITCH_DEG),
+            Math.toRadians(ccwDeg)));
+}
+
+// Every loop, before asking the turret camera for a pose:
+turretCamEstimator.setRobotToCameraTransform(buildTurretTransform(turretAngleDeg));</code></pre>
+    <p class="src">VisionSubsystem.java · April 2026</p>
+    </details>
+  </div>
+
+  <div class="dive" id="autotrench">
+    <span class="tag">Autonomy · Path planning</span>
+    <h3>4. One-button pathfinding during the match</h3>
+    <p><code>AutoTrenchCommand</code> drives the robot to a set position on one button press. It reads the alliance color and the robot's position, picks one of 8 target poses by field quadrant, turns in place, generates a path there on the fly with PathPlanner, arrives moving at 2.5 m/s, and switches the robot to shooting or passing depending on which side of the field it ends up on.</p>
+    <p>It also handles a subtle red-alliance problem: the heading controller uses the raw gyro, which is zeroed facing the opposite direction on red, so the target heading gets a 180° offset while the "done turning" check uses the vision-corrected pose.</p>
+    <p class="result"><b>Result:</b> a multi-step maneuver became one button, and the end mode is chosen automatically.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private static Command buildPreRotate(CommandSwerveDrivetrain drivetrain,
+                                      Rotation2d absoluteTarget, boolean isRed) {
+    Rotation2d gyroTarget = isRed ? absoluteTarget.plus(Rotation2d.fromDegrees(180)) : absoluteTarget;
+    var request = new SwerveRequest.FieldCentricFacingAngle()
+            .withVelocityX(0).withVelocityY(0)
+            .withTargetDirection(gyroTarget);
+    request.HeadingController.setPID(7, 0, 0);
+    request.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    return drivetrain.applyRequest(() -&gt; request.withTargetDirection(gyroTarget))
+            .until(() -&gt; Math.abs(drivetrain.getPose().getRotation()
+                    .minus(absoluteTarget).getDegrees()) &lt; HEADING_TOLERANCE_DEG)
+            .withTimeout(PRE_ROTATE_TIMEOUT_S);
+}
+
+// ...then, inside build():
+return Commands.sequence(
+    Commands.runOnce(() -&gt; systemManager.setMode(RobotMode.OFF)),
+    buildPreRotate(drivetrain, targetPose.getRotation(), isRed),
+    AutoBuilder.pathfindToPose(targetPose, CONSTRAINTS, endVelocity),
+    Commands.runOnce(() -&gt; systemManager.setMode(endMode)));</code></pre>
+    <p class="src">AutoTrenchCommand.java</p>
+    </details>
+  </div>
+
+  <h3>Also in the codebase</h3>
+  <ul class="tight">
+    <li><b>Autonomous:</b> 6 PathPlanner routines built from 7 paths, with shooting and passing triggered by markers along each path.</li>
+    <li><b>Shot-ready indicator:</b> a green / yellow / red dashboard signal for the driver, based on turret, hood and flywheel error.</li>
+    <li><b>MANUAL mode:</b> live-edit setpoints for six mechanism targets over NetworkTables, with turret, hood and flywheel clamped to safe limits. This is how we collected the shooting data.</li>
+    <li><b>Intake un-jam:</b> debounced stall detection on the intake triggers an automatic pivot "wiggle".</li>
+    <li><b>Hardware bring-up:</b> the turret wouldn't hold position at first; removing a simulation-only PID config and a ramp setting from the motor controller setup restored position control.</li>
+  </ul>
+</section>
+
+<section id="role">
+  <h2>My role</h2>
+  <ul class="tight">
+    <li><b>Owned the 2026 robot codebase</b> (Java, WPILib command-based) from the first drivetrain commit on Jan 5 through a vision patch pushed during our second event on Apr 3. I made 38 of the 46 commits during the season.</li>
+    <li><b>Designed the architecture:</b> 10 subsystems, 6 driver-selected modes, and a central mode manager that every mechanism follows.</li>
+    <li><b>Wrote the core algorithms:</b> aiming while driving, the dead-zone handling, the shooting model, vision pose estimation, autonomous routines and on-the-fly pathfinding.</li>
+    <li><b>Integrated the hardware:</b> 21 motor controllers and sensors on the robot's CAN bus (CTRE Phoenix 6 and REV), working with a 20-person team.</li>
+    <li><b>Taught the next programmers.</b> I taught newer members to program the robot and handed the codebase to them when I graduated.</li>
+  </ul>
+  <p class="note">Built on top of: the swerve drivetrain class and constants generated by CTRE Phoenix Tuner X (I added the PathPlanner setup), the YAMS mechanism library for the turret, hood and flywheel motors, and WPILib.</p>
+</section>
+
+<section id="robot">
+  <h2>The robot</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>System</th><th>Hardware</th><th>Software</th></tr>
+    <tr><td>Drivetrain</td><td>4-module swerve, 8 TalonFX, 4 CANcoders, Pigeon 2 gyro; 6.61 m/s free speed</td><td>CTRE Phoenix 6 (Tuner X generated), PathPlanner holonomic control</td></tr>
+    <tr><td>Turret</td><td>NEO + SPARK MAX, 54:1; 311° of travel</td><td>Aims while driving; dead-zone handoff to the drivetrain</td></tr>
+    <tr><td>Shooter</td><td>Dual-motor flywheel; NEO 550 hood, 0–29°</td><td>Distance → hood angle and RPM models; moving-shot corrections</td></tr>
+    <tr><td>Intake and feeder</td><td>Pivoting intake (75:1), intake wheel, 2 feeder motors, linear servo</td><td>Stall detection with automatic un-jam</td></tr>
+    <tr><td>Vision</td><td>Turret camera + fixed rear camera, each on its own coprocessor running PhotonVision</td><td>Multi-tag AprilTag pose estimation fused into the drivetrain pose estimator</td></tr>
+    <tr><td>Telemetry</td><td>Driver station, AdvantageScope</td><td>~40-value debug dashboard; all NetworkTables data logged to file</td></tr>
+  </table>
+  </div>
+
+  <h3>How control flows</h3>
+  <div class="flow">
+    <div><b>Driver picks a mode</b>Shooting, passing, tracking, unstuck, manual or off: one button each.</div>
+    <div><b>Mode manager</b>One subsystem owns the current mode and its entry actions (for example, extend the intake).</div>
+    <div><b>Shooter coordinator</b>Every loop: robot pose and velocity → turret angle, hood angle, flywheel RPM.</div>
+    <div><b>Mechanisms follow</b>Each mechanism runs a default command that tracks a setpoint, so switching modes never has to cancel and reschedule mechanism commands.</div>
+  </div>
+</section>
+
+<section id="season">
+  <h2>Season results</h2>
+  <div class="tablewrap">
+  <table>
+    <tr><th>Event</th><th>Qualification</th><th>Playoffs</th><th>Award</th></tr>
+    <tr><td>FIRST in Michigan District, Troy · Mar 27–29, 2026</td><td>Rank 12 of 43 · 8 wins, 3 losses, 1 tie</td><td>Alliance 7 captain · out in round 2</td><td>None</td></tr>
+    <tr><td>FIRST in Michigan District, Troy #2 · Apr 2–4, 2026</td><td>Rank 9 of 40 · 8 wins, 4 losses</td><td>Alliance 6 captain · won a round-2 match 168-165 · out in round 3</td><td><b>Autonomous Award</b> (sponsored by Google.org)</td></tr>
+  </table>
+  </div>
+  <p class="note">Official 2026 record: 17 wins, 11 losses, 1 tie. The Autonomous Award is a team award for consistent, reliable robot operation without driver control; I wrote the robot's autonomous and localization code. Source: <a href="https://frc-events.firstinspires.org/2026/team/5531">FRC Events</a>.</p>
+</section>
+
+<section id="lessons">
+  <h2>What I'd do differently</h2>
+  <ul class="tight">
+    <li><b>Keep the tests.</b> I wrote a JUnit test for the shooting model early on, then deleted it during a mid-March refactor and never replaced it. The robot shipped with no automated tests, so regressions could only be found on the robot. The dead-zone bug above is exactly what a small test would have caught.</li>
+    <li><b>Get real code review.</b> During the season I pushed straight to our development branch, and nobody reviewed the vision or aiming changes. A second programmer reading those diffs might have caught problems before they reached the robot.</li>
+    <li><b>Keep the docs in the same commit as the code.</b> Our robot guide fell behind the code; it still listed an old loop rate.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>The robot code lives in Team 5531's private repository; the excerpts are from my commits, trimmed for length. Happy to walk through any of it: <a href="mailto:jander63@stanford.edu">email</a> · <a href="https://www.linkedin.com/in/jander6364/">LinkedIn</a> · <a href="https://github.com/jranderson6364">GitHub</a></p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script>try { hljs.highlightAll(); } catch (e) {}</script>
+</body>
+</html>
