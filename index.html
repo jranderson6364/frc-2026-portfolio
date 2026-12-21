@@ -49,7 +49,7 @@
   h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
   h3 { font-size: 19px; margin: 30px 0 6px; }
   .sub { color: var(--muted); margin: 0 0 20px; }
-  .videos { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+  .videos { display: grid; grid-template-columns: 1fr 1.6fr; gap: 16px; align-items: start; }
   .videos .wide { grid-column: 1 / -1; }
   figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   figure video, figure iframe, figure img { display: block; width: 100%; border: 0; background: #000; }
@@ -128,6 +128,10 @@
   <p class="sub">In the 2026 game, robots shoot foam balls ("Fuel") into their alliance's goal (the "Hub"). The clips below show Team 5531's robot.</p>
   <div class="videos">
     <figure>
+      <video class="portrait" src="media/shooting-on-the-move.mp4" poster="media/move-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+      <figcaption><b>Testing at school, March 2026.</b> The robot picks up Fuel, then drives around the carpet while the turret keeps shooting into a practice Hub.</figcaption>
+    </figure>
+    <figure>
       <video src="media/troy-practice-field.mp4" poster="media/troy-poster.jpg" controls muted loop playsinline preload="metadata"></video>
       <figcaption><b>Practice field at our first event.</b> The robot fires a stream of Fuel while driving.</figcaption>
     </figure>
@@ -135,7 +139,7 @@
       <video class="portrait" src="media/hallway-shooting.mp4" poster="media/hallway-poster.jpg" controls muted loop playsinline preload="metadata"></video>
       <figcaption><b>Shooter test in the school hallway.</b> Fuel is fed by hand while the robot fires at a practice Hub.</figcaption>
     </figure>
-    <figure class="wide">
+    <figure>
       <div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/HKtzdRByBjM" title="FiM Troy, Qualification 47" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
       <figcaption><b>Official match video, FiM Troy qualification match 47.</b> Our three-robot alliance won 386-220, our highest alliance score in official competition. More: <a href="https://www.youtube.com/watch?v=uN0_ksYjbpI">playoff win, 168-165</a> · <a href="https://www.youtube.com/watch?v=3dBV41eu5Gc">Troy #2 Q66</a> · <a href="https://www.youtube.com/watch?v=EXW5mmaOBjo">Troy Q81</a> · <a href="https://frc-events.firstinspires.org/2026/team/5531">all 2026 matches</a></figcaption>
     </figure>

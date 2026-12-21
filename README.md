@@ -5,7 +5,7 @@ Looking for Summer 2027 robotics, controls and embedded internships · [Email](m
 
 ### [→ Read the write-up: videos, deep dives and code](https://jranderson6364.github.io/frc-2026-portfolio/)
 
-[![The robot shooting on the practice field at our first event](media/troy-poster.jpg)](https://jranderson6364.github.io/frc-2026-portfolio/#video)
+[![The robot shooting into a practice Hub while driving](media/move-poster.jpg)](https://jranderson6364.github.io/frc-2026-portfolio/#video)
 
 For the 2026 FIRST Robotics Competition season I wrote the robot's control software in Java: a turret that keeps aiming at the goal while the robot drives, two-camera AprilTag localization, a shooting model fit from test data, and one-button path planning.
 
