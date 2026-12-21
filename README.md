@@ -20,7 +20,7 @@ For the 2026 FIRST Robotics Competition season I wrote the robot's control softw
 
 1. **Shooting while driving.** Every loop: time-of-flight lead, rotation-lag compensation, and flywheel and hood corrections for speed toward or away from the goal.
 2. **Turret dead zone → drivetrain handoff.** Cable routing left a 48.9° arc the turret can't reach. When the goal falls there, the turret holds near its limit and the drivetrain rotates the robot to bring the goal back in range.
-3. **Two-camera localization.** For our second event I moved pose estimation to PhotonVision on a turret camera and a rear camera. The turret camera's transform is rebuilt every loop, and each estimate passes 7 rejection checks before fusion.
+3. **Two-camera localization.** Between our two events I moved pose estimation to PhotonVision on a turret camera and a rear camera. The turret camera's transform is rebuilt every loop, and each estimate passes 7 rejection checks before fusion.
 4. **One-button pathfinding.** On-the-fly PathPlanner paths to 8 alliance-aware target poses, then an automatic switch to shooting or passing.
 5. **Honest lessons.** The page covers what I'd do differently, including a known bug in the dead-zone code.
 
