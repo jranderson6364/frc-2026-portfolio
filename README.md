@@ -3,9 +3,9 @@
 **Jason Reyes Anderson** · Stanford, Electrical Engineering (intended) · Software Lead, FRC Team 5531, Sept. 2023 – May 2026
 Looking for Summer 2027 robotics, controls and embedded internships · [Email](mailto:jander63@stanford.edu) · [LinkedIn](https://www.linkedin.com/in/jander6364/)
 
-### [→ Read the write-up: videos, deep dives and code](https://jranderson6364.github.io/frc-2026-portfolio/)
+### [→ Read the write-up: videos, deep dives and code](https://jranderson6364.github.io/portfolio/#frc)
 
-[![The robot shooting into a practice Hub while driving](media/move-poster.jpg)](https://jranderson6364.github.io/frc-2026-portfolio/#video)
+[![The robot shooting into a practice Hub while driving](media/move-poster.jpg)](https://jranderson6364.github.io/portfolio/#frc)
 
 For the 2026 FIRST Robotics Competition season I wrote the robot's control software in Java: a turret that keeps aiming at the goal while the robot drives, two-camera AprilTag localization, a shooting model fit from test data, and one-button path planning.
 
@@ -24,6 +24,6 @@ For the 2026 FIRST Robotics Competition season I wrote the robot's control softw
 4. **One-button pathfinding.** On-the-fly PathPlanner paths to 8 alliance-aware target poses, then an automatic switch to shooting or passing.
 5. **Honest lessons.** The page covers what I'd do differently, including a known bug in the dead-zone code.
 
-Videos (our own footage plus official FIRST match video) are on the [write-up page](https://jranderson6364.github.io/frc-2026-portfolio/#video).
+Videos (our own footage plus official FIRST match video) are on the [write-up page](https://jranderson6364.github.io/portfolio/#frc).
 
 The robot code lives in Team 5531's private repository; the write-up includes excerpts from my commits.
